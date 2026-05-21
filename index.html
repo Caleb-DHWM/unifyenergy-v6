@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIFY ENERGY -- The Future of Distributed Power</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --black:#0a0a0a;--white:#f0f0f0;--accent:#0055FF;--accent-light:#3388FF;
+  --gray-100:#e5e5e5;--gray-200:#cccccc;--gray-400:#888;--gray-600:#555;--gray-800:#222;--gray-900:#151515;
+  --font-display:'Space Grotesk',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:auto;overflow-x:hidden}
+body{background:var(--black);color:var(--white);font-family:var(--font-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+canvas{display:block}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--black);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .8s}
+#loader .loader-bar{width:200px;height:2px;background:var(--gray-800);position:relative;overflow:hidden}
+#loader .loader-fill{position:absolute;left:0;top:0;height:100%;width:0;background:var(--accent);transition:width .3s}
+#loader .loader-text{font-family:var(--font-mono);font-size:11px;color:var(--gray-400);margin-top:16px;letter-spacing:2px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center;mix-blend-mode:difference}
+nav .logo{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:4px;text-transform:uppercase}
+nav .nav-links{display:flex;gap:32px}
+nav .nav-links a{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7;transition:opacity .3s}
+nav .nav-links a:hover{opacity:1}
+
+/* HERO */
+#hero{position:relative;height:100vh;display:flex;align-items:flex-end;padding:0 48px 80px;overflow:hidden}
+#hero-canvas{position:absolute;inset:0;z-index:0}
+.hero-content{position:relative;z-index:2;max-width:900px}
+.hero-eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:4px;color:var(--accent);margin-bottom:24px;text-transform:uppercase}
+.hero-title{font-family:var(--font-display);font-weight:700;font-size:clamp(48px,8vw,96px);line-height:1.0;letter-spacing:-2px;margin-bottom:24px}
+.hero-title .accent{color:var(--accent)}
+.hero-sub{font-family:var(--font-body);font-size:18px;line-height:1.6;color:var(--gray-200);max-width:560px;font-weight:300}
+.hero-scroll{position:absolute;bottom:32px;right:48px;z-index:2;font-family:var(--font-mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray-400);writing-mode:vertical-rl;display:flex;align-items:center;gap:12px}
+.hero-scroll::after{content:'';width:1px;height:40px;background:var(--gray-600);display:block}
+
+/* STATS BANNER */
+#stats-banner{background:var(--accent);padding:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.stat-item{text-align:center}
+.stat-number{font-family:var(--font-display);font-weight:700;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;color:var(--black)}
+.stat-label{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(0,0,0,.6);margin-top:8px}
+
+/* THESIS */
+#thesis{padding:160px 48px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.thesis-left .section-number{font-family:var(--font-mono);font-size:120px;font-weight:700;color:var(--gray-900);line-height:1;letter-spacing:-4px}
+.thesis-left .section-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-top:16px}
+.thesis-right h2{font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:32px}
+.thesis-right p{font-size:17px;line-height:1.8;color:var(--gray-200);font-weight:300;margin-bottom:24px}
+.thesis-right .highlight{color:var(--accent);font-weight:500}
+
+/* TECH SECTION */
+#tech-section{padding:160px 48px;background:var(--gray-900)}
+.tech-header{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-bottom:96px;align-items:end}
+.tech-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,60px);font-weight:700;line-height:1.1;letter-spacing:-1px}
+.tech-header p{font-size:16px;line-height:1.7;color:var(--gray-400);font-weight:300;align-self:end}
+.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.tech-card{background:var(--black);padding:48px 40px;position:relative;overflow:hidden;transition:background .4s}
+.tech-card:hover{background:#111}
+.tech-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .6s}
+.tech-card:hover::before{transform:scaleX(1)}
+.tech-card .card-index{font-family:var(--font-mono);font-size:48px;font-weight:700;color:var(--gray-800);margin-bottom:24px;transition:color .4s}
+.tech-card:hover .card-index{color:var(--accent)}
+.tech-card .card-category{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--gray-600);text-transform:uppercase;margin-bottom:12px}
+.tech-card h3{font-family:var(--font-display);font-size:22px;font-weight:600;margin-bottom:16px;letter-spacing:-.3px}
+.tech-card p{font-size:14px;line-height:1.7;color:var(--gray-400);font-weight:300}
+.tech-card .card-spec{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:20px;letter-spacing:1px}
+
+/* CONTAINER / SYSTEM SECTION */
+#system-section{padding:160px 48px;position:relative}
+.system-header{text-align:center;margin-bottom:80px}
+.system-header .section-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:16px}
+.system-header h2{font-family:var(--font-display);font-size:clamp(36px,5vw,56px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:24px}
+.system-header p{font-size:16px;line-height:1.7;color:var(--gray-400);max-width:640px;margin:0 auto;font-weight:300}
+#container-canvas{width:100%;height:70vh;border:1px solid var(--gray-800);position:relative;cursor:grab}
+#container-canvas:active{cursor:grabbing}
+.container-instructions{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray-600);text-transform:uppercase;z-index:5;pointer-events:none;background:rgba(10,10,10,.8);padding:8px 20px;border:1px solid var(--gray-800)}
+#tooltip{position:fixed;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s;max-width:320px}
+#tooltip .tt-inner{background:var(--accent);color:var(--black);padding:16px 20px;font-family:var(--font-body)}
+#tooltip .tt-name{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:.5px;margin-bottom:6px}
+#tooltip .tt-desc{font-size:12px;line-height:1.5;opacity:.8}
+#tooltip .tt-click{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;margin-top:10px;text-transform:uppercase;opacity:.6}
+
+/* DETAIL PANEL */
+#detail-panel{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center}
+#detail-panel.active{display:flex}
+#detail-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px)}
+#detail-content{position:relative;z-index:1;background:var(--gray-900);border:1px solid var(--gray-800);max-width:580px;width:90%;padding:56px 48px}
+#detail-close{position:absolute;top:20px;right:24px;font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray-400);cursor:pointer;text-transform:uppercase;border:none;background:none;transition:color .3s}
+#detail-close:hover{color:var(--white)}
+#detail-content .detail-tag{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+#detail-content h3{font-family:var(--font-display);font-size:32px;font-weight:700;letter-spacing:-1px;margin-bottom:16px}
+#detail-content .detail-desc{font-size:15px;line-height:1.7;color:var(--gray-200);font-weight:300;margin-bottom:32px}
+.detail-specs{border-top:1px solid var(--gray-800)}
+.detail-spec-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--gray-800)}
+.detail-spec-row .spec-key{font-family:var(--font-mono);font-size:11px;color:var(--gray-600);letter-spacing:1px}
+.detail-spec-row .spec-val{font-family:var(--font-mono);font-size:12px;color:var(--white);font-weight:500;text-align:right}
+
+/* DEPLOY / SCALE */
+#scale-section{padding:160px 48px;background:var(--gray-900)}
+.scale-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.scale-left h2{font-family:var(--font-display);font-size:clamp(36px,5vw,56px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:32px}
+.scale-left p{font-size:16px;line-height:1.7;color:var(--gray-400);font-weight:300;margin-bottom:40px}
+.scale-calculator{background:var(--black);border:1px solid var(--gray-800);padding:40px}
+.calc-label{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--gray-400);text-transform:uppercase;margin-bottom:12px}
+.calc-value{font-family:var(--font-display);font-size:48px;font-weight:700;color:var(--accent);margin-bottom:24px;letter-spacing:-1px}
+.calc-slider{width:100%;appearance:none;height:2px;background:var(--gray-800);outline:none;margin-bottom:32px;cursor:pointer}
+.calc-slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--accent);border-radius:50%;cursor:pointer}
+.calc-results{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.calc-result{padding:20px;background:var(--gray-900);border:1px solid var(--gray-800)}
+.calc-result .cr-value{font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:4px}
+.calc-result .cr-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray-600);text-transform:uppercase}
+
+/* CAPITAL LADDER */
+.capital-table{margin-top:80px}
+.capital-table h3{font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:32px;letter-spacing:-.5px}
+.cap-row{display:grid;grid-template-columns:2fr 1fr 1fr 3fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--gray-800);align-items:center}
+.cap-row.cap-header{border-bottom:2px solid var(--gray-600)}
+.cap-row.cap-header span{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--gray-600);text-transform:uppercase}
+.cap-row span{font-size:14px;color:var(--gray-200)}
+.cap-row .cap-phase{font-family:var(--font-display);font-weight:600;color:var(--white)}
+.cap-row .cap-amount{font-family:var(--font-mono);color:var(--accent);font-weight:500}
+
+/* CTA */
+#cta-section{padding:200px 48px;text-align:center;position:relative;overflow:hidden}
+#cta-section h2{font-family:var(--font-display);font-size:clamp(40px,6vw,72px);font-weight:700;line-height:1.1;letter-spacing:-2px;margin-bottom:24px}
+#cta-section p{font-size:17px;line-height:1.7;color:var(--gray-400);max-width:520px;margin:0 auto 48px;font-weight:300}
+.cta-button{display:inline-block;font-family:var(--font-mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--black);background:var(--accent);padding:18px 48px;transition:all .3s;cursor:pointer;border:none}
+.cta-button:hover{background:var(--accent-light);transform:translateY(-2px)}
+
+/* FOOTER */
+footer{padding:48px;border-top:1px solid var(--gray-800);display:flex;justify-content:space-between;align-items:center}
+footer .foot-left{font-family:var(--font-mono);font-size:11px;color:var(--gray-600);letter-spacing:1px}
+footer .foot-right{font-family:var(--font-mono);font-size:10px;color:var(--gray-600);letter-spacing:2px;text-transform:uppercase}
+
+/* REVEAL ANIMATIONS */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-60px);transition:opacity .8s,transform .8s}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(60px);transition:opacity .8s,transform .8s}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+@media(max-width:768px){
+  nav{padding:16px 24px}
+  nav .nav-links{display:none}
+  #hero{padding:0 24px 60px}
+  #stats-banner{grid-template-columns:1fr 1fr;padding:32px 24px}
+  #thesis,.tech-header,.scale-grid{grid-template-columns:1fr;padding-left:24px;padding-right:24px}
+  .tech-grid{grid-template-columns:1fr}
+  #system-section{padding:80px 24px}
+  #scale-section{padding:80px 24px}
+  #cta-section{padding:120px 24px}
+  .cap-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+  <div class="loader-text" id="loader-text">INITIALIZING</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Unify Energy</div>
+  <div class="nav-links">
+    <a href="#thesis">Thesis</a>
+    <a href="#tech-section">Technology</a>
+    <a href="#system-section">System</a>
+    <a href="#scale-section">Scale</a>
+    <a href="#cta-section">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Integrated Power Systems</div>
+    <h1 class="hero-title">Energy<br>independence.<br><span class="accent">Anywhere.</span></h1>
+    <p class="hero-sub">Six converging technologies. One 20-foot container. 1 MW of continuous, clean power delivered to any location on Earth.</p>
+  </div>
+  <div class="hero-scroll">Scroll<span></span></div>
+</section>
+
+<!-- STATS BANNER -->
+<div id="stats-banner">
+  <div class="stat-item"><div class="stat-number" data-target="1">0</div><div class="stat-label">MW Continuous</div></div>
+  <div class="stat-item"><div class="stat-number" data-target="6">0</div><div class="stat-label">Core Technologies</div></div>
+  <div class="stat-item"><div class="stat-number" data-target="90">0</div><div class="stat-label">% System Efficiency</div></div>
+  <div class="stat-item"><div class="stat-number" data-target="20">0</div><div class="stat-label">Year Design Life</div></div>
+</div>
+
+<!-- THESIS -->
+<section id="thesis">
+  <div class="thesis-left reveal-left">
+    <div class="section-number">01</div>
+    <div class="section-tag">Investment Thesis</div>
+  </div>
+  <div class="thesis-right reveal-right">
+    <h2>The world needs power where the grid cannot reach</h2>
+    <p>Global energy demand is accelerating beyond grid capacity. Remote operations, disaster response, military installations, and developing regions all require <span class="highlight">reliable, continuous power</span> that current solutions cannot deliver.</p>
+    <p>Unify Energy LLC has engineered a fully integrated power system that combines six converging energy technologies inside a standard 20-foot ISO shipping container. The result is a deployable, scalable, grid-independent power source producing <span class="highlight">1 MW continuous output</span> with peak capacity of 1.5-2 MW.</p>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="tech-section">
+  <div class="tech-header">
+    <h2 class="reveal">Six technologies.<br>One platform.</h2>
+    <p class="reveal">Each technology operates independently yet integrates into a single orchestrated system. Primary power from LENR and VAWT, optimized by Jullian Perry switching, stored in graphene batteries, supplemented by electret harvesting, and governed by AI.</p>
+  </div>
+  <div class="tech-grid">
+    <div class="tech-card reveal">
+      <div class="card-index">01</div>
+      <div class="card-category">Primary Generation</div>
+      <h3>ENG8 LENR Cell</h3>
+      <p>Catalyzed fusion reactor providing continuous baseload power. High COP output, compact form factor, low thermal signature.</p>
+      <div class="card-spec">Primary power generation</div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="card-index">02</div>
+      <div class="card-category">Supplemental Generation</div>
+      <h3>VAWT Wind Turbine</h3>
+      <p>Vertical-axis wind turbine array. Omnidirectional, quiet operation, low maintenance, high reliability in all-weather conditions.</p>
+      <div class="card-spec">Supplemental generation</div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="card-index">03</div>
+      <div class="card-category">Energy Storage</div>
+      <h3>Graphene Battery Bank</h3>
+      <p>High energy density, fast charge and discharge, long cycle life, thermal stability, and non-flammable. Next-generation storage.</p>
+      <div class="card-spec">Configurable capacity</div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="card-index">04</div>
+      <div class="card-category">Power Optimization</div>
+      <h3>Jullian Perry Battery Switching</h3>
+      <p>Dynamic switching technology that multiplies efficiency, reduces heat, and extends battery life through intelligent power routing.</p>
+      <div class="card-spec">Efficiency multiplier</div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="card-index">05</div>
+      <div class="card-category">Ambient Harvesting</div>
+      <h3>Electret Energy Harvesting</h3>
+      <p>Permanently polarized material capturing ambient electromagnetic and vibrational energy. Passive, zero-maintenance supplemental source.</p>
+      <div class="card-spec">Passive supplement</div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="card-index">06</div>
+      <div class="card-category">System Intelligence</div>
+      <h3>AI Smart Grid Control</h3>
+      <p>Machine learning governor that optimizes load balancing, predictive maintenance, and real-time power distribution across all sources.</p>
+      <div class="card-spec">Autonomous optimization</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3D CONTAINER SYSTEM -->
+<section id="system-section">
+  <div class="system-header">
+    <div class="section-tag reveal">System Architecture</div>
+    <h2 class="reveal">Complete power plant.<br>Single container.</h2>
+    <p class="reveal">A standard 20-foot ISO shipping container housing a fully integrated 1 MW continuous power generation system. Hover over components to identify. Click to learn more.</p>
+  </div>
+  <div style="position:relative">
+    <canvas id="container-canvas"></canvas>
+    <div class="container-instructions">Drag to rotate / Scroll to zoom / Hover to identify / Click for details</div>
+  </div>
+</section>
+
+<!-- TOOLTIP -->
+<div id="tooltip"><div class="tt-inner"><div class="tt-name"></div><div class="tt-desc"></div><div class="tt-click">Click for details</div></div></div>
+
+<!-- DETAIL PANEL -->
+<div id="detail-panel">
+  <div id="detail-overlay"></div>
+  <div id="detail-content">
+    <button id="detail-close">ESC / Close</button>
+    <div class="detail-tag">System Component</div>
+    <h3 id="detail-title"></h3>
+    <p class="detail-desc" id="detail-desc"></p>
+    <div class="detail-specs" id="detail-specs"></div>
+  </div>
+</div>
+
+<!-- SCALE -->
+<section id="scale-section">
+  <div class="scale-grid">
+    <div class="scale-left reveal-left">
+      <h2>Deploy at any scale</h2>
+      <p>From a single unit powering a remote facility to networked arrays serving entire communities. Each container operates independently or links into a distributed mesh.</p>
+      <div class="scale-calculator">
+        <div class="calc-label">Number of Units</div>
+        <div class="calc-value" id="calc-units">5</div>
+        <input type="range" class="calc-slider" id="unit-slider" min="1" max="100" value="5">
+        <div class="calc-results">
+          <div class="calc-result"><div class="cr-value" id="calc-mw">5 MW</div><div class="cr-label">Total Output</div></div>
+          <div class="calc-result"><div class="cr-value" id="calc-homes">4,000</div><div class="cr-label">Homes Powered</div></div>
+          <div class="calc-result"><div class="cr-value" id="calc-cost">$12.5M</div><div class="cr-label">Est. Total Cost</div></div>
+          <div class="calc-result"><div class="cr-value" id="calc-roi">18 mo</div><div class="cr-label">Payback Period</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="capital-table reveal-right">
+      <h3>Capital Ladder</h3>
+      <div class="cap-row cap-header">
+        <span>Phase</span><span>Amount</span><span>Timeline</span><span>Milestone</span>
+      </div>
+      <div class="cap-row">
+        <span class="cap-phase">Seed</span><span class="cap-amount">$2.5M</span><span>Q3 2026</span><span>Prototype completion and third-party validation</span>
+      </div>
+      <div class="cap-row">
+        <span class="cap-phase">Series A</span><span class="cap-amount">$15M</span><span>Q1 2027</span><span>First 10-unit production run and pilot deployment</span>
+      </div>
+      <div class="cap-row">
+        <span class="cap-phase">Series B</span><span class="cap-amount">$50M</span><span>Q3 2027</span><span>Manufacturing scale-up and international certification</span>
+      </div>
+      <div class="cap-row">
+        <span class="cap-phase">Growth</span><span class="cap-amount">$150M</span><span>2028</span><span>Global distribution network and 500-unit annual capacity</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-section">
+  <h2 class="reveal">Join the future<br>of <span style="color:var(--accent)">energy</span></h2>
+  <p class="reveal">We are actively seeking strategic partners and investors who share our vision of decentralized, clean, abundant power for every corner of the world.</p>
+  <a href="mailto:invest@unifyenergy.com" class="cta-button reveal">Request Investor Materials</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-left">Unify Energy LLC / 2026</div>
+  <div class="foot-right">Confidential</div>
+</footer>
+
+<!-- THREE.JS -->
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+/* ===== LOADER ===== */
+const loaderEl=document.getElementById('loader');
+const loaderFill=document.getElementById('loader-fill');
+const loaderText=document.getElementById('loader-text');
+let loadProgress=0;
+function advanceLoader(target,label){
+  loaderText.textContent=label;
+  const step=()=>{if(loadProgress<target){loadProgress+=1;loaderFill.style.width=loadProgress+'%';requestAnimationFrame(step)}};
+  step();
+}
+advanceLoader(30,'LOADING ASSETS');
+
+/* ===== HERO SCENE ===== */
+const heroCanvas=document.getElementById('hero-canvas');
+const heroRenderer=new THREE.WebGLRenderer({canvas:heroCanvas,antialias:true,alpha:true});
+heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+heroRenderer.setSize(window.innerWidth,window.innerHeight);
+const heroScene=new THREE.Scene();
+const heroCamera=new THREE.PerspectiveCamera(50,window.innerWidth/window.innerHeight,.1,100);
+heroCamera.position.set(0,0,5);
+
+// Particle field
+const particleCount=3000;
+const pGeo=new THREE.BufferGeometry();
+const pPos=new Float32Array(particleCount*3);
+const pVel=new Float32Array(particleCount*3);
+for(let i=0;i<particleCount;i++){
+  pPos[i*3]=(Math.random()-.5)*20;
+  pPos[i*3+1]=(Math.random()-.5)*20;
+  pPos[i*3+2]=(Math.random()-.5)*20;
+  pVel[i*3]=(Math.random()-.5)*.005;
+  pVel[i*3+1]=(Math.random()-.5)*.005;
+  pVel[i*3+2]=(Math.random()-.5)*.005;
+}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+const pMat=new THREE.PointsMaterial({size:.02,color:0x0055FF,transparent:true,opacity:.6,sizeAttenuation:true});
+const particles=new THREE.Points(pGeo,pMat);
+heroScene.add(particles);
+
+// Line connections
+const lineGeo=new THREE.BufferGeometry();
+const linePositions=new Float32Array(600*6);
+lineGeo.setAttribute('position',new THREE.BufferAttribute(linePositions,3));
+const lineMat=new THREE.LineBasicMaterial({color:0x0055FF,transparent:true,opacity:.08});
+const lines=new THREE.LineSegments(lineGeo,lineMat);
+heroScene.add(lines);
+
+// Glowing sphere
+const sphereGeo=new THREE.IcosahedronGeometry(1.5,8);
+const sphereMat=new THREE.ShaderMaterial({
+  uniforms:{uTime:{value:0},uColor:{value:new THREE.Color(0x0055FF)}},
+  vertexShader:`
+    varying vec3 vNormal;varying vec3 vPos;uniform float uTime;
+    vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+    vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+    vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+    vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+    float snoise(vec3 v){
+      const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+      vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+      vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+      vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+      i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+      float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+      vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+      vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+      vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+      vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;
+      vec4 sh=-step(h,vec4(0.));
+      vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+      vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+      vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+      p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+      vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+      return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+    }
+    void main(){
+      vNormal=normal;float n=snoise(position*.8+uTime*.15)*.3;
+      vec3 pos=position+normal*n;vPos=pos;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+    }`,
+  fragmentShader:`
+    varying vec3 vNormal;varying vec3 vPos;uniform vec3 uColor;
+    void main(){
+      float rim=1.-abs(dot(normalize(vNormal),vec3(0.,0.,1.)));
+      rim=pow(rim,2.5);vec3 col=uColor*rim*.8;
+      gl_FragColor=vec4(col,rim*.6);
+    }`,
+  transparent:true,wireframe:true,depthWrite:false
+});
+const sphere=new THREE.Mesh(sphereGeo,sphereMat);
+heroScene.add(sphere);
+
+// Atmosphere glow
+const glowGeo=new THREE.IcosahedronGeometry(2.0,6);
+const glowMat=new THREE.ShaderMaterial({
+  uniforms:{uColor:{value:new THREE.Color(0x0055FF)}},
+  vertexShader:`varying vec3 vNormal;void main(){vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 vNormal;uniform vec3 uColor;void main(){float i=pow(.65-dot(vNormal,vec3(0,0,1.)),3.);gl_FragColor=vec4(uColor,i*.15);}`,
+  transparent:true,side:THREE.BackSide,depthWrite:false
+});
+heroScene.add(new THREE.Mesh(glowGeo,glowMat));
+
+advanceLoader(60,'BUILDING GEOMETRY');
+
+/* ===== CONTAINER SCENE ===== */
+const containerCanvas=document.getElementById('container-canvas');
+const cRenderer=new THREE.WebGLRenderer({canvas:containerCanvas,antialias:true,alpha:true});
+cRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+cRenderer.shadowMap.enabled=true;
+const cScene=new THREE.Scene();
+cScene.background=new THREE.Color(0x0a0a0a);
+const cCamera=new THREE.PerspectiveCamera(40,containerCanvas.clientWidth/containerCanvas.clientHeight,.1,100);
+cCamera.position.set(6,4,8);
+const controls=new OrbitControls(cCamera,containerCanvas);
+controls.enableDamping=true;controls.dampingFactor=.05;
+controls.minDistance=4;controls.maxDistance=18;
+controls.target.set(0,.5,0);
+
+// Lights
+cScene.add(new THREE.AmbientLight(0x334466,.6));
+const dLight=new THREE.DirectionalLight(0xffffff,.8);dLight.position.set(5,8,5);dLight.castShadow=true;cScene.add(dLight);
+const pLight1=new THREE.PointLight(0x0055FF,.5,15);pLight1.position.set(-3,3,0);cScene.add(pLight1);
+const pLight2=new THREE.PointLight(0x0055FF,.3,15);pLight2.position.set(3,1,-2);cScene.add(pLight2);
+
+// Grid floor
+const gridHelper=new THREE.GridHelper(16,32,0x1a1a2e,0x111122);gridHelper.position.y=-.01;cScene.add(gridHelper);
+
+// Component data
+const componentData=[
+  {name:'ENG8 LENR Reactor Core',desc:'Catalyzed fusion reactor providing continuous baseload power with high COP output.',specs:{Technology:'ENG8 LENR',Output:'Primary Baseload','Thermal Signature':'Low',Form:'Compact Cell Array',Cooling:'Integrated Loop'},color:0x0055FF,pos:[-1.8,.6,0],size:[1,.8,.9]},
+  {name:'VAWT Wind Assembly',desc:'Vertical-axis wind turbine array mounted on container roof. Omnidirectional operation.',specs:{Type:'Vertical Axis',Operation:'Omnidirectional',Maintenance:'Low',Noise:'Minimal','Weather Rating':'All-Condition'},color:0x22AAFF,pos:[0,1.8,0],size:[.5,.6,.5],isTurbine:true},
+  {name:'Graphene Battery Bank',desc:'High-density graphene battery storage with rapid charge/discharge capability.',specs:{Chemistry:'Graphene Composite',Density:'High Energy','Charge Rate':'Fast Charge',Safety:'Non-Flammable','Cycle Life':'Extended'},color:0x0044CC,pos:[1.5,.4,-.5],size:[1.2,.6,.8]},
+  {name:'Power Electronics & Inverters',desc:'Jullian Perry Battery Switching Technology. Dynamic switching, efficiency multiplier.',specs:{Technology:'Jullian Perry Switching',Function:'Dynamic Power Optimization',Benefit:'Efficiency Multiplier','Heat Management':'Active Reduction','Battery Life':'Extended'},color:0x3366FF,pos:[0,.4,.6],size:[.8,.5,.5]},
+  {name:'Electret Harvesting Array',desc:'Permanently polarized material capturing ambient electromagnetic and vibrational energy.',specs:{Type:'Electret Material',Source:'Ambient EM/Vibration',Maintenance:'Zero',Output:'Supplemental','Lifespan':'Permanent'},color:0x1155DD,pos:[-1.8,.4,-.7],size:[.6,.4,.5]},
+  {name:'AI Control Module',desc:'Machine learning governor optimizing load balancing and predictive maintenance in real-time.',specs:{System:'Neural Network',Function:'Load Optimization',Monitoring:'Predictive Maintenance',Interface:'Remote Dashboard',Protocol:'Mesh Network'},color:0x4488FF,pos:[1.8,.8,.5],size:[.5,.6,.4]},
+  {name:'Thermal Management System',desc:'Integrated cooling loop managing heat across all generation and storage subsystems.',specs:{Type:'Closed Loop','Primary Coolant':'Engineered Fluid',Capacity:'Full System',Redundancy:'Dual Circuit',Monitoring:'Real-Time'},color:0x2255BB,pos:[0,.2,-.8],size:[1.8,.2,.3]},
+  {name:'Power Distribution Panel',desc:'Main switchgear and output conditioning for grid-tie or standalone operation.',specs:{Output:'1 MW Continuous',Peak:'1.5-2 MW',Voltage:'Configurable',Mode:'Grid-Tie / Island','Compliance':'International Standards'},color:0x3377EE,pos:[2,.4,0],size:[.3,.7,.8]}
+];
+
+// Build container shell
+const containerGroup=new THREE.Group();
+const shellW=5,shellH=1.4,shellD=2;
+
+// Floor
+const floorMat=new THREE.MeshPhysicalMaterial({color:0x1a1a2e,metalness:.7,roughness:.4});
+const floor=new THREE.Mesh(new THREE.BoxGeometry(shellW,.05,shellD),floorMat);
+floor.position.y=0;floor.receiveShadow=true;containerGroup.add(floor);
+
+// Frame edges (corner posts)
+const frameMat=new THREE.MeshPhysicalMaterial({color:0x222244,metalness:.9,roughness:.2});
+const postGeo=new THREE.BoxGeometry(.08,shellH,.08);
+[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sz])=>{
+  const post=new THREE.Mesh(postGeo,frameMat);
+  post.position.set(sx*shellW/2,shellH/2,sz*shellD/2);
+  containerGroup.add(post);
+});
+// Top rails
+const railGeoX=new THREE.BoxGeometry(shellW,.05,.05);
+const railGeoZ=new THREE.BoxGeometry(.05,.05,shellD);
+[-1,1].forEach(sz=>{
+  const r=new THREE.Mesh(railGeoX,frameMat);r.position.set(0,shellH,sz*shellD/2);containerGroup.add(r);
+});
+[-1,1].forEach(sx=>{
+  const r=new THREE.Mesh(railGeoZ,frameMat);r.position.set(sx*shellW/2,shellH,0);containerGroup.add(r);
+});
+// Bottom rails
+[-1,1].forEach(sz=>{
+  const r=new THREE.Mesh(railGeoX,frameMat);r.position.set(0,0,sz*shellD/2);containerGroup.add(r);
+});
+[-1,1].forEach(sx=>{
+  const r=new THREE.Mesh(railGeoZ,frameMat);r.position.set(sx*shellW/2,0,0);containerGroup.add(r);
+});
+
+// Transparent walls (back and sides only)
+const wallMat=new THREE.MeshPhysicalMaterial({color:0x112244,metalness:.3,roughness:.1,transparent:true,opacity:.08,side:THREE.DoubleSide});
+// Back wall
+const backWall=new THREE.Mesh(new THREE.PlaneGeometry(shellW,shellH),wallMat);
+backWall.position.set(0,shellH/2,-shellD/2);containerGroup.add(backWall);
+// Side walls
+const sideL=new THREE.Mesh(new THREE.PlaneGeometry(shellD,shellH),wallMat);
+sideL.rotation.y=Math.PI/2;sideL.position.set(-shellW/2,shellH/2,0);containerGroup.add(sideL);
+const sideR=new THREE.Mesh(new THREE.PlaneGeometry(shellD,shellH),wallMat);
+sideR.rotation.y=-Math.PI/2;sideR.position.set(shellW/2,shellH/2,0);containerGroup.add(sideR);
+// Roof (transparent)
+const roof=new THREE.Mesh(new THREE.PlaneGeometry(shellW,shellD),wallMat);
+roof.rotation.x=-Math.PI/2;roof.position.y=shellH;containerGroup.add(roof);
+
+// Add internal components
+const interactiveObjects=[];
+componentData.forEach((comp,i)=>{
+  let mesh;
+  if(comp.isTurbine){
+    const g=new THREE.CylinderGeometry(.15,.25,comp.size[1],8);
+    mesh=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:comp.color,metalness:.8,roughness:.2,emissive:comp.color,emissiveIntensity:.1}));
+    // Blades
+    for(let b=0;b<3;b++){
+      const blade=new THREE.Mesh(new THREE.BoxGeometry(.02,.5,.15),new THREE.MeshPhysicalMaterial({color:comp.color,metalness:.6,roughness:.3,transparent:true,opacity:.7}));
+      blade.rotation.y=b*(Math.PI*2/3);blade.position.y=.1;mesh.add(blade);
+    }
+  } else {
+    const g=new THREE.BoxGeometry(comp.size[0],comp.size[1],comp.size[2]);
+    mesh=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:comp.color,metalness:.6,roughness:.3,emissive:comp.color,emissiveIntensity:.05,transparent:true,opacity:.85}));
+    // Edge highlight
+    const edges=new THREE.EdgesGeometry(g);
+    const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:comp.color,transparent:true,opacity:.4}));
+    mesh.add(line);
+  }
+  mesh.position.set(...comp.pos);
+  mesh.castShadow=true;
+  mesh.userData={...comp,index:i};
+  containerGroup.add(mesh);
+  interactiveObjects.push(mesh);
+});
+
+containerGroup.position.y=.05;
+cScene.add(containerGroup);
+
+advanceLoader(90,'INITIALIZING SYSTEMS');
+
+// Dimension labels (small text sprites)
+function makeLabel(text,pos){
+  const c=document.createElement('canvas');c.width=256;c.height=32;
+  const ctx=c.getContext('2d');ctx.fillStyle='#444';ctx.font='11px JetBrains Mono';ctx.fillText(text,4,20);
+  const tex=new THREE.CanvasTexture(c);
+  const sp=new THREE.SpriteMaterial({map:tex,transparent:true,opacity:.5});
+  const s=new THREE.Sprite(sp);s.scale.set(1.5,.2,1);s.position.set(...pos);
+  containerGroup.add(s);
+}
+makeLabel('20 FT / 6.1 M',[0,-.3,shellD/2+.3]);
+makeLabel('8 FT / 2.4 M',[shellW/2+.5,shellH/2,0]);
+
+/* ===== RAYCASTER ===== */
+const raycaster=new THREE.Raycaster();
+const mouse=new THREE.Vector2();
+const tooltip=document.getElementById('tooltip');
+const ttName=tooltip.querySelector('.tt-name');
+const ttDesc=tooltip.querySelector('.tt-desc');
+let hoveredObj=null;
+
+containerCanvas.addEventListener('mousemove',(e)=>{
+  const rect=containerCanvas.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,cCamera);
+  const hits=raycaster.intersectObjects(interactiveObjects,true);
+  if(hits.length>0){
+    let obj=hits[0].object;
+    while(obj&&!obj.userData?.name)obj=obj.parent;
+    if(obj&&obj.userData?.name){
+      if(hoveredObj!==obj){
+        if(hoveredObj){hoveredObj.material.emissiveIntensity=.05;containerCanvas.style.cursor='grab';}
+        hoveredObj=obj;
+        hoveredObj.material.emissiveIntensity=.4;
+        containerCanvas.style.cursor='pointer';
+      }
+      ttName.textContent=obj.userData.name;
+      ttDesc.textContent=obj.userData.desc;
+      tooltip.style.opacity='1';
+      tooltip.style.left=(e.clientX+16)+'px';
+      tooltip.style.top=(e.clientY-16)+'px';
+    }
+  } else {
+    if(hoveredObj){hoveredObj.material.emissiveIntensity=.05;hoveredObj=null;}
+    tooltip.style.opacity='0';
+    containerCanvas.style.cursor='grab';
+  }
+});
+
+containerCanvas.addEventListener('click',()=>{
+  if(!hoveredObj)return;
+  const d=hoveredObj.userData;
+  document.getElementById('detail-title').textContent=d.name;
+  document.getElementById('detail-desc').textContent=d.desc;
+  const specsEl=document.getElementById('detail-specs');
+  specsEl.innerHTML='';
+  Object.entries(d.specs).forEach(([k,v])=>{
+    specsEl.innerHTML+=`<div class="detail-spec-row"><span class="spec-key">${k}</span><span class="spec-val">${v}</span></div>`;
+  });
+  document.getElementById('detail-panel').classList.add('active');
+});
+document.getElementById('detail-overlay').addEventListener('click',()=>document.getElementById('detail-panel').classList.remove('active'));
+document.getElementById('detail-close').addEventListener('click',()=>document.getElementById('detail-panel').classList.remove('active'));
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.getElementById('detail-panel').classList.remove('active');});
+
+/* ===== CALCULATOR ===== */
+const slider=document.getElementById('unit-slider');
+slider.addEventListener('input',()=>{
+  const n=parseInt(slider.value);
+  document.getElementById('calc-units').textContent=n;
+  document.getElementById('calc-mw').textContent=n+' MW';
+  document.getElementById('calc-homes').textContent=(n*800).toLocaleString();
+  document.getElementById('calc-cost').textContent='$'+(n*2.5).toFixed(1)+'M';
+  const payback=n<=5?18:n<=20?14:12;
+  document.getElementById('calc-roi').textContent=payback+' mo';
+});
+
+/* ===== SCROLL REVEALS ===== */
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.15});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>observer.observe(el));
+
+// Stats counter
+let statsCounted=false;
+const statsObserver=new IntersectionObserver((entries)=>{
+  if(entries[0].isIntersecting&&!statsCounted){
+    statsCounted=true;
+    document.querySelectorAll('.stat-number').forEach(el=>{
+      const target=parseInt(el.dataset.target);let current=0;
+      const step=()=>{
+        current+=Math.ceil(target/40);
+        if(current>=target){el.textContent=target;return;}
+        el.textContent=current;requestAnimationFrame(step);
+      };step();
+    });
+  }
+},{threshold:.5});
+statsObserver.observe(document.getElementById('stats-banner'));
+
+/* ===== ANIMATION LOOP ===== */
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+
+  // Hero particles
+  const pos=particles.geometry.attributes.position.array;
+  for(let i=0;i<particleCount;i++){
+    pos[i*3]+=pVel[i*3];pos[i*3+1]+=pVel[i*3+1];pos[i*3+2]+=pVel[i*3+2];
+    if(Math.abs(pos[i*3])>10)pVel[i*3]*=-1;
+    if(Math.abs(pos[i*3+1])>10)pVel[i*3+1]*=-1;
+    if(Math.abs(pos[i*3+2])>10)pVel[i*3+2]*=-1;
+  }
+  particles.geometry.attributes.position.needsUpdate=true;
+
+  // Update connections
+  let li=0;const lp=lines.geometry.attributes.position.array;
+  for(let i=0;i<particleCount&&li<600;i++){
+    for(let j=i+1;j<particleCount&&li<600;j++){
+      const dx=pos[i*3]-pos[j*3],dy=pos[i*3+1]-pos[j*3+1],dz=pos[i*3+2]-pos[j*3+2];
+      const d=dx*dx+dy*dy+dz*dz;
+      if(d<1.5){
+        lp[li*6]=pos[i*3];lp[li*6+1]=pos[i*3+1];lp[li*6+2]=pos[i*3+2];
+        lp[li*6+3]=pos[j*3];lp[li*6+4]=pos[j*3+1];lp[li*6+5]=pos[j*3+2];
+        li++;
+      }
+    }
+  }
+  for(let k=li*6;k<600*6;k++)lp[k]=0;
+  lines.geometry.attributes.position.needsUpdate=true;
+
+  sphere.rotation.y=t*.1;sphere.rotation.x=Math.sin(t*.05)*.1;
+  sphereMat.uniforms.uTime.value=t;
+  particles.rotation.y=t*.02;
+
+  heroRenderer.render(heroScene,heroCamera);
+
+  // Container scene
+  controls.update();
+  // Slow rotate turbine blades
+  interactiveObjects.forEach(obj=>{
+    if(obj.userData.isTurbine){obj.rotation.y=t*.5;}
+  });
+  cRenderer.render(cScene,cCamera);
+}
+
+// Resize
+function onResize(){
+  heroCamera.aspect=window.innerWidth/window.innerHeight;heroCamera.updateProjectionMatrix();
+  heroRenderer.setSize(window.innerWidth,window.innerHeight);
+  const cw=containerCanvas.clientWidth,ch=containerCanvas.clientHeight;
+  cCamera.aspect=cw/ch;cCamera.updateProjectionMatrix();
+  cRenderer.setSize(cw,ch);
+}
+window.addEventListener('resize',onResize);
+onResize();
+
+// Finish loading
+advanceLoader(100,'COMPLETE');
+setTimeout(()=>{loaderEl.style.opacity='0';setTimeout(()=>loaderEl.style.display='none',800);},600);
+
+animate();
+</script>
+</body>
+</html>
